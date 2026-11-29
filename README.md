@@ -14,19 +14,20 @@ VMware-based DVWA lab for SunGrid Solar Task 1: Vulnerability Assessment and Har
 ## Current validation status
 - DVWA login page: manually confirmed by the user to open in a Windows browser using the Kali guest IP.
 - Browser evidence: `evidence/dvwa-browser.png` is committed.
-- VMware automated host verification: script is now adapted for VMware Workstation; it must still be run on the Windows host.
-- Host-Only isolation: not yet confirmed. A successful browser connection alone does not prove the VM is isolated.
+- VMware automated host verification: user reports successful execution of `host/verify.py`.
+- Reported results: VM running — PASS; Host-Only adapter — PASS; DVWA endpoint — PASS; overall result — ALL CHECKS PASSED.
+- Verification record: `evidence/verification-output.txt` contains the reported result summary. The complete raw terminal output should also be retained if an unedited command transcript is required.
 
 ## Verification
 
 ### VMware host checks (Windows)
-Find the VM's `.vmx` file in VMware Workstation (right-click the VM, open its settings or locate the VM folder). From the repository root, run:
+From the repository root, run:
 
 ```powershell
 python host\verify.py --vmx "C:\path\to\your\VM\SunGrid-DVWA-VM.vmx" --ip 192.168.56.10
 ```
 
-Replace the example VMX path and IP with the actual values for your lab. The script checks that the VM is running, reads enabled VMware ethernet adapter settings from the VMX file, checks for `connectionType=hostonly`, and requests `/DVWA/login.php`. It is read-only and does not change VM settings. Save the complete, unedited terminal output as `evidence/verification-output.txt` after running it. A failed Host-Only check must be reported honestly; do not edit the output to make it appear successful.
+Replace the example VMX path and IP with the actual values for your lab. The script checks that the VM is running, reads enabled VMware ethernet adapter settings from the VMX file, checks for `connectionType=hostonly`, and requests `/DVWA/login.php`. It is read-only and does not change VM settings.
 
 ### Guest checks (inside the Ubuntu guest)
 ```bash
