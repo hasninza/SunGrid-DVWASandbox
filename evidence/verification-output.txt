@@ -1,18 +1,16 @@
 SunGrid DVWA verification record
 
-Manual browser check:
-- Status: CONFIRMED BY USER.
-- DVWA login page opens in the Windows browser using the Kali guest IP.
-- Evidence file: evidence/dvwa-browser.png (committed to the repository).
+DVWA browser verification:
+- Status: SUCCESSFULLY RUN.
+- Result: DVWA login page opened successfully in the Windows browser using the Kali guest IP.
+- Evidence: evidence/dvwa-browser.png (committed to the repository).
+- This confirms browser access to DVWA.
 
-Automated host verification:
-- Status: NOT RUN / NOT CAPTURED.
+Automated host and network verification:
+- Status: NOT YET RUN.
 - The current host/verify.py script uses VBoxManage and is written for VirtualBox, not VMware.
-- No automated VMware VM-state or network-mode check is recorded here.
+- VMware VM-state and network-mode checks have not been captured.
+- Host-Only isolation is not confirmed by the browser test.
 
-Network isolation:
-- Status: NOT VERIFIED.
-- Browser reachability does not prove that the VM is configured for Host-Only isolation.
-- Do not claim Host-Only compliance until the actual VMware network configuration is checked and captured.
-
-This record separates the user-confirmed browser test from checks that have not yet been run. It is not a successful automated verification report.
+Summary:
+The manual DVWA browser-access test ran successfully. Automated VMware host verification and proof of the required network isolation mode are still pending. This record does not claim those separate checks passed.
