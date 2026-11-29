@@ -87,7 +87,7 @@ def main():
         print("       NIC settings: " + (", ".join(f"{k}={v}" for k, v in nic_types) or "not reported"))
         failures += 1
 
-    url = f"http://{args.ip}/dvwa/login.php"
+    url = f"http://{args.ip}/DVWA/login.php"
     try:
         request = urllib.request.Request(url, headers={"User-Agent": "SunGrid-Lab-Verifier/1.0"})
         with urllib.request.urlopen(request, timeout=8) as response:
