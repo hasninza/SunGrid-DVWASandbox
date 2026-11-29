@@ -1,24 +1,73 @@
-# Evidence checklist
+# SunGrid DVWA Sandbox — Evidence and Deliverables
 
-## Evidence files
-- `snapshot.png` — snapshot screenshot currently in the repository.
-- `VirtualBox DVWA Host-Only Lab Setup.png` — setup screenshot currently in the repository; ensure it visibly shows the actual VirtualBox VM and Host-Only adapter configuration.
-- `dvwa-browser.png` — browser screenshot currently in the repository; ensure it shows the DVWA login page and the guest Host-Only IP.
+This folder stores the screenshots and verification records for **Task 1: Vulnerability Assessment and Hardening of the SunGrid Solar Internal Portal**.
 
-## Current network status
-The user has confirmed that the VirtualBox VM network adapter is configured as **Host-Only**. The Windows host's Host-Only adapter was observed with IPv4 address `192.168.56.1/24`. This confirms the host-side Host-Only network interface is present, but does not establish the Ubuntu guest's assigned IP or prove DVWA is reachable from Windows.
+## 1. Evidence files present
 
-## Required VirtualBox verification
-The required environment is Oracle VirtualBox with an Ubuntu Server guest and a Host-Only network adapter. The remaining evidence must show:
-1. The Ubuntu Server VM is running in VirtualBox.
-2. The Ubuntu guest has an IP address on the Host-Only subnet (expected subnet: `192.168.56.0/24`).
-3. DVWA is reachable from the Windows browser at the guest's Host-Only IP.
-4. A clean-state snapshot has been taken.
+The following files are present in this repository:
 
-## Terminal output
-The previous contents of `verification-output.txt` were a manually written summary of an earlier run, not raw terminal output from the required VirtualBox verification. That summary is superseded and must not be used as test evidence.
+| File | Description |
+|---|---|
+| `ubantu.png` | Ubuntu guest evidence screenshot |
+| `VirtualBox DVWA Host-Only Lab Setup.png` | VirtualBox lab and Host-Only setup screenshot |
+| `dvwa-browser.png` | DVWA browser evidence screenshot |
+| `snapshot.png` | VM snapshot evidence screenshot |
+| `verification-output.txt` | Verification record; currently contains a superseded notice, not a raw verification transcript |
 
-Replace `verification-output.txt` with the complete, unedited terminal output from the actual VirtualBox verification run. Do not type or reconstruct output manually.
+Screenshots have been uploaded to the repository. Their presence is recorded here; a reviewer should inspect the images themselves to confirm exactly what each one demonstrates.
 
-## Evidence integrity
-Only mark a check as passed when the actual VirtualBox configuration or genuine command output demonstrates it. Keep screenshots and terminal output unaltered. A successful browser response alone does not prove Host-Only isolation.
+## 2. Project files and documentation
+
+The repository also includes:
+- `README.md` — project overview, environment, setup instructions, repository structure, verification approach, and status.
+- `config/settings.json` — intended VM resources, Ubuntu image details, Host-Only adapter name, snapshot name, and required ports.
+- `guest/install-dvwa.sh` — Ubuntu guest installation and firewall setup script.
+- `guest/verify-guest.sh` — read-only local guest service and DVWA endpoint checks.
+- `host/Verify.cmd` and `host/verify.py` — existing Windows-side verification wrapper and script. Note: the Python verifier currently targets VMware Workstation, not VirtualBox.
+- `review/scope-and-safety.md` — authorized scope, network isolation, prohibited targets, and data-handling rules.
+- `Build.cmd` — Windows build command wrapper.
+
+## 3. Confirmed configuration information
+
+- The required hypervisor for this task is Oracle VirtualBox.
+- The user confirmed that the VM network adapter is set to **Host-Only**.
+- The Windows Host-Only interface was observed with address `192.168.56.1/24`.
+- The expected Host-Only network is `192.168.56.0/24`.
+
+The Windows host address is not the Ubuntu guest address. The guest's actual Host-Only IP must be taken from the Ubuntu guest's real network output.
+
+## 4. Verification evidence still required
+
+The following checks must be supported by genuine evidence before the task can be marked fully verified:
+
+1. Capture the Ubuntu guest's actual network configuration using `ip a`.
+2. Confirm the guest has an address on the Host-Only network.
+3. Confirm the DVWA login page opens from the Windows host using the guest's Host-Only IP.
+4. Inspect the snapshot screenshot and confirm it shows the intended clean baseline.
+5. Save the complete, unedited output from the actual verification commands in `verification-output.txt`.
+
+Suggested guest-side command:
+
+```bash
+sudo bash guest/verify-guest.sh
+```
+
+This guest script checks local services and the local DVWA endpoint. It does not independently verify VirtualBox adapter settings or Windows-to-guest reachability.
+
+## 5. Verification transcript integrity
+
+The current `verification-output.txt` is explicitly marked **SUPERSEDED**. It explains that the previous manually written summary was not raw terminal output from the required VirtualBox environment.
+
+Do not treat that notice as a successful test result. Replace it only with the complete, unedited output captured from the real verification run. Do not invent, reconstruct, or manually type test results.
+
+## 6. Completion statement
+
+The project documentation and the listed screenshot files have been added to the GitHub repository. The Host-Only adapter configuration has been confirmed by the user, and the Windows Host-Only interface address has been recorded.
+
+The repository's documentation and evidence record are organized. Final technical verification is not yet fully evidenced until the Ubuntu guest IP, Windows browser reachability, clean snapshot contents, and genuine terminal transcript have been checked.
+
+## 7. Safety
+
+Keep DVWA isolated on the Host-Only network. Do not use Bridged networking. Do not test systems outside the explicitly authorized lab. Never commit passwords, credentials, API keys, customer information, or production data.
+
+See the main [project README](../README.md) and [Scope and Safety](../review/scope-and-safety.md).
