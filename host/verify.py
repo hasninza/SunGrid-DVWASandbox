@@ -1,15 +1,17 @@
 #!/usr/bin/env python3
-"""Verify a VMware Workstation VM and its DVWA Host-Only endpoint.
+"""Read-only verifier for the SunGrid DVWA VirtualBox lab.
 
 Run on the Windows host:
-  python host\verify.py --vmx "C:\path\to\SunGrid-DVWA-VM.vmx" --ip 192.168.56.10
+  py -3 host\verify.py --vm "SunGrid-DVWA-VM" --ip 192.168.56.20
 
-The script is read-only. It does not change VMware or guest network settings.
+Checks VirtualBox VM metadata, enabled adapter attachment types, the expected
+Host-Only subnet, VM running state, and the DVWA HTTP endpoint. It does not
+change VirtualBox settings or prove that no external route exists.
 """
 import argparse
+import ipaddress
 import os
 import re
-import shutil
 import subprocess
 import sys
 import urllib.error
@@ -17,118 +19,127 @@ import urllib.request
 from pathlib import Path
 
 
-def find_vmrun():
-    found = shutil.which("vmrun")
-    if found:
-        return found
-    roots = [
-        os.environ.get("ProgramFiles"),
-        os.environ.get("ProgramFiles(x86)"),
-    ]
-    for root in filter(None, roots):
-        candidate = Path(root) / "VMware" / "VMware Workstation" / "vmrun.exe"
+def find_vboxmanage(explicit_path=None):
+    if explicit_path:
+        candidate = Path(explicit_path).expanduser()
         if candidate.is_file():
             return str(candidate)
-    return None
+        raise FileNotFoundError(f"VBoxManage not found at: {candidate}")
+
+    from_path = shutil_which("VBoxManage") or shutil_which("VBoxManage.exe")
+    if from_path:
+        return from_path
+
+    roots = [os.environ.get("ProgramFiles"), os.environ.get("ProgramFiles(x86)")]
+    for root in filter(None, roots):
+        candidate = Path(root) / "Oracle" / "VirtualBox" / "VBoxManage.exe"
+        if candidate.is_file():
+            return str(candidate)
+    raise FileNotFoundError("VBoxManage.exe not found. Install Oracle VirtualBox or pass --vboxmanage.")
 
 
-def run_vmrun(vmrun, args):
-    return subprocess.run(
-        [vmrun, "-T", "ws", *args],
-        capture_output=True,
-        text=True,
-        timeout=20,
-        check=False,
-    )
+def shutil_which(command):
+    # Avoid a third-party dependency; use the Windows PATH lookup.
+    import shutil
+    return shutil.which(command)
 
 
-def read_vmware_adapters(vmx_path):
-    adapters = {}
-    pattern = re.compile(r'^(ethernet\d+)\.(present|connectionType|vnet)\s*=\s*(.*?)\s*$')
-    with vmx_path.open("r", encoding="utf-8", errors="replace") as handle:
-        for line in handle:
-            match = pattern.match(line.strip())
-            if match:
-                adapter, key, value = match.groups()
-                adapters.setdefault(adapter, {})[key] = value.strip().strip('"')
-    return adapters
+def run_command(command):
+    return subprocess.run(command, capture_output=True, text=True, timeout=25, check=False)
+
+
+def parse_machine_readable(output):
+    values = {}
+    for line in output.splitlines():
+        if "=" not in line:
+            continue
+        key, value = line.split("=", 1)
+        values[key.strip()] = value.strip().strip('"')
+    return values
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Verify SunGrid DVWA VMware lab")
-    parser.add_argument("--vmx", required=True, help="Full path to the VMware .vmx file")
-    parser.add_argument("--ip", required=True, help="Kali guest IPv4 address serving DVWA")
+    parser = argparse.ArgumentParser(description="Verify the SunGrid DVWA VirtualBox lab")
+    parser.add_argument("--vm", default="SunGrid-DVWA-VM", help="VirtualBox VM name (default: SunGrid-DVWA-VM)")
+    parser.add_argument("--ip", default="192.168.56.20", help="Ubuntu guest IPv4 address (default: 192.168.56.20)")
+    parser.add_argument("--subnet", default="192.168.56.0/24", help="Expected Host-Only subnet")
+    parser.add_argument("--vboxmanage", help="Optional full path to VBoxManage.exe")
     args = parser.parse_args()
 
-    vmx_path = Path(args.vmx).expanduser()
-    if not vmx_path.is_file():
-        print(f"[FAIL] VMX file not found: {vmx_path}")
+    try:
+        guest_ip = ipaddress.ip_address(args.ip)
+        network = ipaddress.ip_network(args.subnet, strict=False)
+    except ValueError as exc:
+        print(f"[FAIL] Invalid IP/subnet: {exc}")
         return 2
 
-    print("SunGrid DVWA VMware Workstation host verification")
-    print(f"VMX file: {vmx_path}")
-    print(f"Guest IP: {args.ip}")
-    print("-" * 48)
+    print("SunGrid DVWA VirtualBox host verification")
+    print(f"VM: {args.vm}")
+    print(f"Guest IP: {guest_ip}")
+    print(f"Expected Host-Only subnet: {network}")
+    print("-" * 54)
+
+    if guest_ip not in network:
+        print(f"[FAIL] Guest IP {guest_ip} is outside {network}.")
+        return 1
+    print(f"[PASS] Guest IP belongs to {network} (address supplied by operator; not read from guest).")
+
+    try:
+        vboxmanage = find_vboxmanage(args.vboxmanage)
+    except FileNotFoundError as exc:
+        print(f"[FAIL] {exc}")
+        return 2
+    print(f"[PASS] VBoxManage found: {vboxmanage}")
+
+    info = run_command([vboxmanage, "showvminfo", args.vm, "--machinereadable"])
+    if info.returncode != 0:
+        print("[FAIL] Could not read VirtualBox VM information.")
+        print((info.stderr or info.stdout).strip())
+        return 2
+    settings = parse_machine_readable(info.stdout)
+    print("[PASS] VirtualBox VM information was read.")
+
+    enabled_adapters = []
+    host_only_adapters = []
+    for index in range(1, 9):
+        if settings.get(f"nic{index}", "").lower() in ("", "none"):
+            continue
+        attachment = settings.get(f"nic{index}", "").lower()
+        enabled_adapters.append((index, attachment, settings.get(f"hostonlyadapter{index}", "")))
+        extra = f", interface={settings.get(f'hostonlyadapter{index}', '')}" if attachment == "hostonly" else ""
+        print(f"[INFO] Adapter {index}: {attachment}{extra}")
+        if attachment == "hostonly":
+            host_only_adapters.append(index)
+
     failures = 0
-
-    vmrun = find_vmrun()
-    if not vmrun:
-        print("[FAIL] vmrun.exe not found. Install VMware Workstation or add its folder to PATH.")
-        return 2
-    print(f"[PASS] VMware vmrun found: {vmrun}")
-
-    listing = run_vmrun(vmrun, ["list"])
-    if listing.returncode != 0:
-        print("[FAIL] Could not list running VMware Workstation VMs.")
-        print((listing.stderr or listing.stdout).strip())
-        return 2
-
-    target = os.path.normcase(os.path.abspath(str(vmx_path)))
-    running_paths = [
-        line.strip().strip('"')
-        for line in listing.stdout.splitlines()
-        if line.strip().lower().endswith(".vmx")
-    ]
-    is_running = any(
-        os.path.normcase(os.path.abspath(path)) == target
-        for path in running_paths
-    )
-    if is_running:
-        print("[PASS] VM is running in VMware Workstation.")
+    if host_only_adapters:
+        print("[PASS] At least one enabled VirtualBox adapter uses Host-Only attachment.")
     else:
-        print("[FAIL] This VMX file is not listed as a running VM.")
+        print("[FAIL] No enabled VirtualBox adapter uses Host-Only attachment.")
         failures += 1
 
-    try:
-        adapters = read_vmware_adapters(vmx_path)
-    except OSError as exc:
-        print(f"[FAIL] Could not read VMX network settings: {exc}")
-        return 2
-
-    active_adapters = []
-    for name, settings in sorted(adapters.items()):
-        present = settings.get("present", "TRUE").upper() != "FALSE"
-        if present:
-            mode = settings.get("connectionType", "not specified")
-            vnet = settings.get("vnet", "")
-            active_adapters.append((name, mode, vnet))
-            suffix = f", network={vnet}" if vnet else ""
-            print(f"[INFO] {name}: mode={mode}{suffix}")
-
-    host_only = [item for item in active_adapters if item[1].lower() == "hostonly"]
-    if host_only:
-        print("[PASS] VMware Host-Only network adapter is configured.")
+    non_hostonly = [(i, mode) for i, mode, _ in enabled_adapters if mode != "hostonly"]
+    if non_hostonly:
+        print("[WARN] Other enabled adapters are present: " + ", ".join(f"Adapter {i}={mode}" for i, mode in non_hostonly))
+        print("[WARN] Confirm these are disabled for final isolation; this script does not change VM settings.")
     else:
-        print("[FAIL] No enabled VMware adapter is configured with connectionType=hostonly.")
-        if not active_adapters:
-            print("       No enabled ethernet adapters were found in the VMX file.")
+        print("[PASS] No other enabled adapter attachment types were detected.")
+
+    listing = run_command([vboxmanage, "list", "runningvms"])
+    if listing.returncode == 0:
+        running = any(re.search(r'^"' + re.escape(args.vm) + r'"\s', line.strip()) for line in listing.stdout.splitlines())
+        if running:
+            print("[PASS] VM is listed as running.")
+        else:
+            print("[FAIL] VM is not listed as running.")
+            failures += 1
+    else:
+        print("[FAIL] Could not list running VirtualBox VMs.")
         failures += 1
 
-    url = f"http://{args.ip}/DVWA/login.php"
+    url = f"http://{guest_ip}/DVWA/login.php"
     try:
-        request = urllib.request.Request(
-            url, headers={"User-Agent": "SunGrid-Lab-Verifier/1.0"}
-        )
+        request = urllib.request.Request(url, headers={"User-Agent": "SunGrid-Lab-Verifier/1.0"})
         with urllib.request.urlopen(request, timeout=8) as response:
             if 200 <= response.status < 400:
                 print(f"[PASS] DVWA endpoint responded: {url} (HTTP {response.status})")
@@ -142,11 +153,11 @@ def main():
         print(f"[FAIL] DVWA endpoint not reachable: {url} ({exc})")
         failures += 1
 
-    print("-" * 48)
+    print("-" * 54)
     if failures:
         print(f"RESULT: NOT VERIFIED ({failures} check(s) failed)")
         return 1
-    print("RESULT: ALL CHECKS PASSED")
+    print("RESULT: CHECKS PASSED (review warnings and confirm guest IP from Ubuntu).")
     return 0
 
 
@@ -154,5 +165,5 @@ if __name__ == "__main__":
     try:
         sys.exit(main())
     except subprocess.TimeoutExpired:
-        print("[FAIL] VMware vmrun command timed out.")
+        print("[FAIL] VirtualBox command timed out.")
         sys.exit(2)
