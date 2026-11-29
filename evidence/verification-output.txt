@@ -1,19 +1,14 @@
-SunGrid DVWA verification record
+SunGrid DVWA verification evidence
 
-DVWA browser verification:
-- Status: SUCCESSFULLY RUN.
-- Result: DVWA login page opened successfully in the Windows browser using the Kali guest IP.
-- Evidence: evidence/dvwa-browser.png (committed to the repository).
+STATUS: SUPERSEDED
 
-Automated VMware host and network verification:
-- Status: SUCCESSFULLY RUN.
-- VM running: PASS.
-- Host-Only adapter: PASS.
-- DVWA endpoint: PASS.
-- Overall result: ALL CHECKS PASSED.
+The previous contents of this file were a manually written result summary from an earlier environment. They were not the raw terminal output from the required Oracle VirtualBox verification.
 
-Verification evidence:
-I ran host/verify.py on the Windows host. The VMware VM was running, the Host-Only network adapter was detected, and the DVWA login endpoint responded successfully. All verification checks passed.
+Do not use this file as proof that the VirtualBox checks passed.
 
-Summary:
-The DVWA browser test and automated VMware host and network verification completed successfully. The VM running-state check, Host-Only adapter check, and DVWA endpoint check all passed.
+Replace this notice with the complete, unedited terminal output from the actual VirtualBox verification run after checking:
+- VirtualBox VM running state
+- Host-Only network adapter configuration
+- DVWA login endpoint reachability from the Windows host
+
+No VirtualBox verification result is recorded in this file yet.
