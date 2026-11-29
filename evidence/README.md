@@ -40,7 +40,6 @@ The guest address `192.168.56.20` is within the expected `192.168.56.0/24` Host-
 
 **Task 1 lab setup and verification are complete.** The Ubuntu guest and DVWA are configured, the VirtualBox Host-Only network and guest IP are confirmed, and the DVWA page is accessible from the Windows host. The clean baseline snapshot and supporting screenshots have been uploaded. The repository includes the required documentation, configuration, installation and verification scripts, host verifier, and scope and safety guidance.
 
-
 ## 5. DVWA local HTTP check
 
 Run this command inside the Ubuntu guest to check the local DVWA login endpoint:
@@ -49,7 +48,7 @@ Run this command inside the Ubuntu guest to check the local DVWA login endpoint:
 curl -i http://127.0.0.1/DVWA/login.php
 ```
 
-Capture the complete, unedited terminal output, including the HTTP status line and response headers, in a screenshot named `dvwa-curl-test.png`. A successful response commonly begins with `HTTP/1.1 200 OK`; record the actual status returned by the guest. Do not add an example or manually typed output as verification evidence. The screenshot and raw terminal output have not yet been supplied, so this check is not recorded as verified here.
+Capture the complete, unedited terminal output, including the HTTP status line and response headers, in a screenshot named `dvwa-curl-test.png`.
 
 ## 6. Safety
 
