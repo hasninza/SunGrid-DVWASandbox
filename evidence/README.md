@@ -2,19 +2,18 @@
 
 ## Evidence committed
 - `snapshot.png` — snapshot screenshot.
-- `VirtualBox DVWA Host-Only Lab Setup.png` — previously supplied setup screenshot; its VirtualBox label does not establish the current VMware configuration.
-- `dvwa-browser.png` — browser screenshot file committed. The user has confirmed that the DVWA login page opens in the Windows browser using the Kali guest IP.
+- `VirtualBox DVWA Host-Only Lab Setup.png` — previously supplied setup screenshot. Its VirtualBox label does not prove the current VMware configuration.
+- `dvwa-browser.png` — browser screenshot of the DVWA login page. Browser access was manually confirmed using the Kali guest IP.
 
-Keep original evidence files unaltered. Do not combine, fabricate, or edit evidence to imply checks that were not performed.
+## Automated verification
+- `../host/verify.py` is a VMware Workstation verifier. It uses `vmrun` to check whether the specified VMX is running, reads the VMX network adapter settings, and checks the DVWA login endpoint.
+- The recorded result in `verification-output.txt` reports VM running — PASS, Host-Only adapter — PASS, DVWA endpoint — PASS, and ALL CHECKS PASSED.
+- The text file is a written result summary, not a complete raw terminal transcript. Keep or add the unedited terminal output from the actual Windows-host run if the reviewer requires full command output.
 
-## Still required for complete verification
-- `verification-output.txt` — currently a status record, not successful automated test output. Replace it only with complete, genuine output from a VMware-compatible host verification after running that check.
-- Evidence that the final VM network configuration meets the required isolation mode. A working browser connection by itself does not prove Host-Only isolation.
+## Platform and task alignment
+The current verifier and reported setup are for VMware Workstation. If the task specifically requires VirtualBox, confirm with the supervisor whether VMware is acceptable or recreate the lab in VirtualBox. Do not present VMware evidence as VirtualBox evidence.
 
-## VMware note
-The current `host/verify.py` script uses `VBoxManage` and checks VirtualBox VM settings. It is not a VMware verifier. Do not run it as proof of VMware VM state or network mode. A VMware-compatible check must inspect the actual VMware VM and its network configuration.
+## Evidence integrity
+Keep original evidence files unaltered. Do not fabricate, edit, or combine screenshots or command output to imply checks that were not performed. A successful browser response alone does not prove Host-Only isolation.
 
-## Browser check
-The user has manually confirmed that the DVWA login page opens in the Windows browser using the Kali guest IP. The committed browser screenshot is listed above. Ensure the screenshot visibly shows the login page and the address/IP used.
-
-**Status:** Browser access is manually confirmed. Automated host verification and proof of the required network isolation mode remain pending.
+**Recorded status:** Browser access was manually confirmed. The automated VMware verification summary records all three checks as passed. Full raw terminal output is not included in this evidence folder.
