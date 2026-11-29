@@ -13,7 +13,7 @@ The following files are present in this repository:
 | `dvwa-browser.png` | DVWA browser evidence screenshot |
 | `snapshot.png` | VM snapshot evidence screenshot |
 
-Screenshots have been uploaded to the repository. Their presence is recorded here; a reviewer should inspect the images themselves to confirm exactly what each one demonstrates.
+Screenshot contents: `ubantu.png` shows the Ubuntu guest `eth0` interface with IPv4 address `172.21.159.20/24`; `dvwa-browser.png` shows the DVWA home page opened at `192.168.88.128/dvwa/index.php`; `VirtualBox DVWA Host-Only Lab Setup.png` is the VirtualBox network-setup evidence; and `snapshot.png` is the VM snapshot evidence. The Ubuntu and browser screenshots currently show addresses different from the documented Host-Only guest address `192.168.56.20`; replace them with current screenshots from the final Host-Only configuration before treating those details as matching.
 
 ## 2. Project files and documentation
 
