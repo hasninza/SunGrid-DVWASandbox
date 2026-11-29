@@ -3,8 +3,8 @@
 VMware-based DVWA lab for SunGrid Solar Task 1: Vulnerability Assessment and Hardening of the SunGrid Solar Internal Portal. DVWA is intentionally vulnerable; use it only in an isolated, authorized lab.
 
 ## Layout
-- `host/verify.py`: Windows-host verifier currently written for VirtualBox (`VBoxManage`); it is not compatible with VMware as-is.
-- `host/Verify.cmd`: wrapper for the current host verifier.
+- `host/verify.py`: read-only Windows-host verifier for VMware Workstation; checks VM running state, VMX network adapter mode, and the DVWA HTTP endpoint.
+- `host/Verify.cmd`: Windows command wrapper for the host verifier.
 - `guest/install-dvwa.sh`: installs the DVWA stack in the Ubuntu guest and configures UFW.
 - `guest/verify-guest.sh`: read-only local service/endpoint checks.
 - `config/settings.json`: project VM/snapshot settings.
@@ -14,17 +14,25 @@ VMware-based DVWA lab for SunGrid Solar Task 1: Vulnerability Assessment and Har
 ## Current validation status
 - DVWA login page: manually confirmed by the user to open in a Windows browser using the Kali guest IP.
 - Browser evidence: `evidence/dvwa-browser.png` is committed.
-- Automated host verification: pending; the existing verifier uses VirtualBox commands and must be adapted for VMware or replaced with a VMware-compatible check.
+- VMware automated host verification: script is now adapted for VMware Workstation; it must still be run on the Windows host.
 - Host-Only isolation: not yet confirmed. A successful browser connection alone does not prove the VM is isolated.
 
 ## Verification
-Run guest-side checks inside the Ubuntu guest:
+
+### VMware host checks (Windows)
+Find the VM's `.vmx` file in VMware Workstation (right-click the VM, open its settings or locate the VM folder). From the repository root, run:
+
+```powershell
+python host\verify.py --vmx "C:\path\to\your\VM\SunGrid-DVWA-VM.vmx" --ip 192.168.56.10
+```
+
+Replace the example VMX path and IP with the actual values for your lab. The script checks that the VM is running, reads enabled VMware ethernet adapter settings from the VMX file, checks for `connectionType=hostonly`, and requests `/DVWA/login.php`. It is read-only and does not change VM settings. Save the complete, unedited terminal output as `evidence/verification-output.txt` after running it. A failed Host-Only check must be reported honestly; do not edit the output to make it appear successful.
+
+### Guest checks (inside the Ubuntu guest)
 ```bash
 sudo bash guest/verify-guest.sh
 ```
 This checks Apache/MariaDB active state, DVWA configuration, the local login endpoint, and UFW status. It does not prove Host-Only isolation.
-
-Do not run `host/verify.py` expecting it to manage a VMware VM; it currently calls `VBoxManage`. Record the complete, unedited output from a VMware-compatible host verification in `evidence/verification-output.txt` when that check is implemented and run.
 
 ## Safety
 Use an isolated network configuration approved for the task. Bridged networking exposes the lab to the physical network and must not be used. If NAT is used, do not describe it as Host-Only isolation. Do not test external, corporate, physical LAN, host, or other VM targets. Do not commit secrets.
