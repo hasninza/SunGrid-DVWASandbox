@@ -11,16 +11,15 @@ VMware-based DVWA lab for SunGrid Solar Task 1: Vulnerability Assessment and Har
 - `review/scope-and-safety.md`: authorization and safety boundaries.
 - `evidence/`: screenshots and verification records.
 
-## Validation results
-- DVWA login page opened successfully in the Windows browser using the Kali guest IP.
+## Validation status
+- DVWA login page: manually confirmed to open in the Windows browser using the Kali guest IP.
 - Browser screenshot: `evidence/dvwa-browser.png`.
-- Automated VMware host verification completed successfully on the Windows host.
-- VM running-state check: **PASS**.
-- Host-Only adapter check: **PASS**.
-- DVWA endpoint check: **PASS**.
-- Overall automated result: **ALL CHECKS PASSED**.
+- Automated VMware verification: the recorded result summary reports VM running — **PASS**, Host-Only adapter — **PASS**, DVWA endpoint — **PASS**, and overall **ALL CHECKS PASSED**.
+- The file `evidence/verification-output.txt` contains the result summary, not a complete raw terminal transcript. Retain the unedited Windows-host terminal output if full execution evidence is required.
+- See `evidence/README.md` for evidence status and platform notes.
 
-The verification details are recorded in `evidence/verification-output.txt`.
+## Platform note
+This repository's current verifier is for VMware Workstation, not VirtualBox. If the task requires VirtualBox specifically, confirm with the supervisor whether VMware is acceptable or recreate the lab in VirtualBox. VMware evidence must not be presented as VirtualBox evidence.
 
 ## Verification
 
