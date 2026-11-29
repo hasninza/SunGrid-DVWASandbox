@@ -1,0 +1,12 @@
+SunGrid DVWA verification record
+Status: NOT RUN — genuine host verification has not been captured.
+
+Environment note:
+- The lab is being run in VMware, while the current host/verify.py script uses VBoxManage (VirtualBox).
+- The current guest network setting is NAT, not the Host-Only mode required by the original evidence checklist.
+- No claim is made that the VM is Host-Only, that the verifier passed, or that the DVWA endpoint was reachable from the Windows host.
+
+Next required action:
+Run a verifier compatible with the actual VMware setup and save its complete, unedited output here. If the project requirement remains Host-Only, obtain reviewer approval for any alternative before marking that criterion complete.
+
+This file is an honest status record, not successful verification evidence.
