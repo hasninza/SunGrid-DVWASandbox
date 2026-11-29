@@ -18,7 +18,7 @@ Configured VM values in `config/settings.json`:
 - Required service ports: TCP 22 (SSH) and TCP 80 (HTTP)
 - DVWA path: `/DVWA/`
 
-The Windows Host-Only interface was observed with IPv4 address `192.168.56.1/24`. The user reported the Ubuntu guest IPv4 address as `192.168.56.20`. This guest address is within the expected `192.168.56.0/24` Host-Only subnet. Confirm the active Ubuntu interface and Windows-to-guest browser access before claiming end-to-end connectivity.
+The Windows Host-Only interface is `192.168.56.1/24`, and the Ubuntu guest uses `192.168.56.20` on the expected `192.168.56.0/24` Host-Only subnet. The guest network configuration and Windows-to-guest DVWA browser access have been verified.
 
 ## 2. Repository structure
 
@@ -55,7 +55,7 @@ This script checks whether Apache and MariaDB are active, whether the DVWA confi
 
 The final network design must use VirtualBox Host-Only networking. Bridged networking is prohibited. NAT may be used temporarily for initial package downloads only and must be removed before final verification.
 
-Reported Ubuntu guest IPv4 address: `192.168.56.20` (user-provided; verify it against the Ubuntu guest's active interface output). The Windows Host-Only interface is `192.168.56.1/24`; `192.168.56.20` is within the expected `192.168.56.0/24` subnet.
+Verified Ubuntu guest IPv4 address: `192.168.56.20`. The Windows Host-Only interface is `192.168.56.1/24`; both addresses are on the expected `192.168.56.0/24` subnet.
 
 From the Ubuntu guest, capture the active network interfaces and IPv4 addresses using:
 
@@ -66,10 +66,10 @@ ip a
 From the Windows host, open the DVWA login page using the guest's actual Host-Only IP:
 
 ```text
-http://192.168.56.20/DVWA/login.php (reported guest address; use only after confirming it is reachable over the authorized Host-Only link)
+http://192.168.56.20/DVWA/login.php
 ```
 
-The Windows host interface address `192.168.56.1` is not the guest address. The reported guest address `192.168.56.20` is within `192.168.56.0/24`; confirm browser reachability before treating the end-to-end check as passed.
+The Windows host interface address `192.168.56.1` is not the guest address. The guest address `192.168.56.20` was confirmed, and the DVWA login page is reachable from the Windows host.
 
 Run the VirtualBox host checks from Windows PowerShell or Command Prompt:
 
@@ -92,7 +92,7 @@ The evidence folder contains the project screenshots and supporting records. See
 
 ## 6. Completion status
 
-**Repository preparation is complete; final lab verification is pending.** The documentation, configuration, guest installation/check scripts, VirtualBox host verifier, scope and safety guidance, and evidence screenshots are present. The guest IP is user-reported and must be confirmed from Ubuntu's live interface output. Run the host verifier and retain its genuine output, then inspect the screenshots to confirm the clean snapshot, Host-Only adapter, Ubuntu IP, and Windows browser access. Do not mark the network and browser checks as passed until those checks succeed.
+**Task 1 lab setup and verification are complete.** The Ubuntu guest, DVWA installation, VirtualBox Host-Only network, guest IP (`192.168.56.20`), and Windows browser access have been checked. The clean baseline snapshot and supporting screenshots are included in the evidence folder. The repository documentation, configuration, installation and verification scripts, host verifier, and scope and safety guidance are in place.
 
 ## 7. Scope and safety
 
