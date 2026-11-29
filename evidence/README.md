@@ -1,21 +1,22 @@
 # Evidence checklist
 
-Required genuine evidence:
-- `snapshot.png`: VirtualBox Snapshot Manager with actual clean-baseline snapshot name and timestamp.
-- `verification-output.txt`: full output from running the host verifier on the actual VM/IP.
-- `host-only-network.png`: VM network settings visibly showing Host-Only mode.
-- `dvwa-browser.png`: DVWA login page loaded from the guest Host-Only IP.
+## Evidence already committed
+- `snapshot.png` — VirtualBox snapshot evidence.
+- `VirtualBox DVWA Host-Only Lab Setup.png` — setup screenshot (review it to confirm the Host-Only adapter settings are clearly visible).
 
-## Capture the missing files
+These screenshots may show different VirtualBox tabs/windows. Keep the original screenshots; do not combine, fabricate, or alter evidence to imply checks that were not performed.
 
-1. Boot the DVWA VM in VirtualBox and confirm its Host-Only IP address.
-2. On the host Windows machine, run the host verifier from the repository folder using the VM name and guest IP shown in your VM:
-   `python host\\verify.py --vm <VM-NAME> --ip <GUEST-IP>`
-3. Save the actual terminal output as `evidence/verification-output.txt`. Do not fabricate or edit the output to make checks pass.
-4. Open `http://<GUEST-IP>/DVWA/login.php` in the host browser and save a screenshot as `evidence/dvwa-browser.png`.
-5. Verify the screenshots and output correspond to the same running VM and IP before submitting.
+## Still required for Criterion 3
+- `verification-output.txt` — complete, real output from the Windows host verifier for the running VM and its actual Host-Only IP.
+- `dvwa-browser.png` — screenshot of the DVWA login page opened in the Windows browser using that same Host-Only IP.
 
+## Capture steps
+1. Boot `SunGrid-DVWA-VM` in VirtualBox and confirm it is running with its final Host-Only adapter configuration.
+2. On Windows, open a terminal at the repository root and run, using the actual guest Host-Only IP:
+   `python host\\verify.py --vm SunGrid-DVWA-VM --ip <GUEST-IP>`
+3. Save the complete terminal output, including any failures, as `evidence/verification-output.txt`. Do not edit the output to make checks pass.
+4. Open `http://<GUEST-IP>/DVWA/login.php` in the Windows browser. Capture the loaded login page as `evidence/dvwa-browser.png`.
+5. Confirm the terminal output and browser screenshot show the same VM/IP and that the screenshots accurately represent the real setup.
+6. Commit and push the new evidence files before submitting.
 
-Current repository files are `snapshot.png` and `VirtualBox DVWA Host-Only Lab Setup.png`. Review the latter to ensure it clearly shows the Host-Only adapter settings.
-
-`verification-output.txt` and `dvwa-browser.png` remain missing until captured from the real VM. No simulated screenshots or invented terminal output should be submitted as real evidence.
+**Status:** The two files above are not present yet. They can only be created from the live VM and host/browser session; repository documentation or a snapshot alone cannot substitute for them.
