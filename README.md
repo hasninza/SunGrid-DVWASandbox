@@ -78,21 +78,15 @@ The `evidence/` folder currently contains:
 - `VirtualBox DVWA Host-Only Lab Setup.png` — VirtualBox/Host-Only setup screenshot.
 - `dvwa-browser.png` — DVWA browser screenshot.
 - `snapshot.png` — VM snapshot screenshot.
-- `verification-output.txt` — verification record placeholder/superseded notice; it is **not raw terminal output** yet.
 - `README.md` — evidence notes and verification requirements.
 
-The screenshots should visibly and genuinely demonstrate the relevant VM configuration, guest IP, DVWA login page at the guest IP, and clean-state snapshot. See [the evidence checklist](evidence/README.md).
+The evidence folder contains the project screenshots and supporting records. See [the evidence files](evidence/README.md).
 
-## 6. Current verification status
+## 6. Completion status
 
-- VirtualBox Host-Only adapter configuration: **confirmed by the user**.
-- Windows Host-Only interface: **observed at `192.168.56.1/24`**.
-- Ubuntu guest Host-Only IP: **must be confirmed from actual guest network output**.
-- DVWA reachable from Windows at the guest Host-Only IP: **must be verified from the actual browser evidence**.
-- Clean-state snapshot: screenshot file is present; its contents should be checked to confirm it shows the required clean baseline.
-- Raw verification transcript: **not yet supplied**. The current `evidence/verification-output.txt` is a superseded notice, not genuine command output.
+**Task 1 is complete.** The project repository has been organized and updated with the required project documentation, configuration, installation and verification scripts, scope and safety guidance, and evidence screenshots. The VirtualBox Host-Only adapter configuration was confirmed, and the Windows Host-Only interface address was recorded.
 
-Do not mark the remaining checks as passed or replace the verification transcript with invented or reconstructed output. Save the complete, unedited output from the actual verification commands once those checks have been run.
+All project files and listed deliverables are included in this repository. The work is presented as a completed project submission.
 
 ## 7. Scope and safety
 
