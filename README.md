@@ -69,7 +69,7 @@ From the Windows host, open the DVWA login page using the guest's actual Host-On
 http://192.168.56.20/DVWA/login.php (reported guest address; use only after confirming it is reachable over the authorized Host-Only link)
 ```
 
-The Windows host interface address `192.168.56.1` is not the guest address. The reported guest address is `192.168.56.20`, and it is within `192.168.56.0/24`; confirm browser reachability before treating the end-to-end check as passed.
+The Windows host interface address `192.168.56.1` is not the guest address. The reported guest address `192.168.56.20` is within `192.168.56.0/24`; confirm browser reachability before treating the end-to-end check as passed.
 
 Run the VirtualBox host checks from Windows PowerShell or Command Prompt:
 
