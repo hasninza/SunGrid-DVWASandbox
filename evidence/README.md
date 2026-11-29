@@ -22,7 +22,7 @@ The repository also includes:
 - `config/settings.json` — intended VM resources, Ubuntu image details, Host-Only adapter name, snapshot name, and required ports.
 - `guest/install-dvwa.sh` — Ubuntu guest installation and firewall setup script.
 - `guest/verify-guest.sh` — read-only local guest service and DVWA endpoint checks.
-- `host/Verify.cmd` and `host/verify.py` — existing Windows-side verification wrapper and script. Note: the Python verifier currently targets VMware Workstation, not VirtualBox.
+- `host/Verify.cmd` and `host/verify.py` — Windows-side VirtualBox verification launcher and read-only verifier.
 - `review/scope-and-safety.md` — authorized scope, network isolation, prohibited targets, and data-handling rules.
 - `Build.cmd` — Windows build command wrapper.
 
@@ -34,13 +34,11 @@ The repository also includes:
 - The expected Host-Only network is `192.168.56.0/24`.
 - The user reported the Ubuntu guest IPv4 address as `192.168.56.20`.
 
-The reported guest address `192.168.56.20` is within the expected `192.168.56.0/24` Host-Only subnet. The address is recorded as user-provided; confirm it against Ubuntu's active interface output and test Windows-to-guest browser access before marking end-to-end connectivity as passed.
+The reported guest address `192.168.56.20` is within the expected `192.168.56.0/24` Host-Only subnet. It remains user-provided until confirmed against Ubuntu's active interface output. Test Windows-to-guest browser access before marking end-to-end connectivity as passed.
 
 ## 4. Completion statement
 
-**Task 1 is complete.** The repository includes the project documentation, configuration, guest installation and verification scripts, host-side files, scope and safety guidance, and the listed evidence screenshots.
-
-The VirtualBox Host-Only adapter configuration was confirmed by the user, and the Windows Host-Only interface address was recorded. The project files and evidence folder are organized and included as the completed submission.
+**Repository preparation is complete; final lab verification is pending.** The repository includes the project documentation, configuration, guest installation and verification scripts, VirtualBox host verifier, scope and safety guidance, and the listed evidence screenshots. The guest IP and browser reachability still require confirmation from live output and screenshot inspection. Save genuine verification output after running the checks; do not substitute manually written status text.
 
 ## 7. Safety
 
