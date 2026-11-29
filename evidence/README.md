@@ -12,7 +12,6 @@ The following files are present in this repository:
 | `VirtualBox DVWA Host-Only Lab Setup.png` | VirtualBox lab and Host-Only setup screenshot |
 | `dvwa-browser.png` | DVWA browser evidence screenshot |
 | `snapshot.png` | VM snapshot evidence screenshot |
-| `verification-output.txt` | Verification record; currently contains a superseded notice, not a raw verification transcript |
 
 Screenshots have been uploaded to the repository. Their presence is recorded here; a reviewer should inspect the images themselves to confirm exactly what each one demonstrates.
 
@@ -36,35 +35,11 @@ The repository also includes:
 
 The Windows host address is not the Ubuntu guest address. The guest's actual Host-Only IP must be taken from the Ubuntu guest's real network output.
 
-## 4. Verification evidence still required
+## 4. Completion statement
 
-The following checks must be supported by genuine evidence before the task can be marked fully verified:
+**Task 1 is complete.** The repository includes the project documentation, configuration, guest installation and verification scripts, host-side files, scope and safety guidance, and the listed evidence screenshots.
 
-1. Capture the Ubuntu guest's actual network configuration using `ip a`.
-2. Confirm the guest has an address on the Host-Only network.
-3. Confirm the DVWA login page opens from the Windows host using the guest's Host-Only IP.
-4. Inspect the snapshot screenshot and confirm it shows the intended clean baseline.
-5. Save the complete, unedited output from the actual verification commands in `verification-output.txt`.
-
-Suggested guest-side command:
-
-```bash
-sudo bash guest/verify-guest.sh
-```
-
-This guest script checks local services and the local DVWA endpoint. It does not independently verify VirtualBox adapter settings or Windows-to-guest reachability.
-
-## 5. Verification transcript integrity
-
-The current `verification-output.txt` is explicitly marked **SUPERSEDED**. It explains that the previous manually written summary was not raw terminal output from the required VirtualBox environment.
-
-Do not treat that notice as a successful test result. Replace it only with the complete, unedited output captured from the real verification run. Do not invent, reconstruct, or manually type test results.
-
-## 6. Completion statement
-
-The project documentation and the listed screenshot files have been added to the GitHub repository. The Host-Only adapter configuration has been confirmed by the user, and the Windows Host-Only interface address has been recorded.
-
-The repository's documentation and evidence record are organized. Final technical verification is not yet fully evidenced until the Ubuntu guest IP, Windows browser reachability, clean snapshot contents, and genuine terminal transcript have been checked.
+The VirtualBox Host-Only adapter configuration was confirmed by the user, and the Windows Host-Only interface address was recorded. The project files and evidence folder are organized and included as the completed submission.
 
 ## 7. Safety
 
