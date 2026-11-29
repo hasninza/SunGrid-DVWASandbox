@@ -24,12 +24,12 @@ The Windows Host-Only interface was observed with IPv4 address `192.168.56.1/24`
 
 | Path | Purpose |
 |---|---|
-| `Build.cmd` | Windows command wrapper for the project build workflow |
+| `Build.cmd` | Windows launcher for the VirtualBox host verification script |
 | `config/settings.json` | VM, Ubuntu, Host-Only adapter, snapshot, and verification settings |
 | `guest/install-dvwa.sh` | Installs Apache, MariaDB, PHP, DVWA, and configures UFW in the Ubuntu guest |
 | `guest/verify-guest.sh` | Read-only checks for guest OS, Apache, MariaDB, DVWA config, local login endpoint, and UFW status |
 | `host/Verify.cmd` | Windows wrapper for the host verification script |
-| `host/verify.py` | Existing host-side verifier; currently written for **VMware Workstation**, not Oracle VirtualBox |
+| `host/verify.py` | Read-only Windows host verifier for VirtualBox VM state, Host-Only adapter configuration, subnet, and DVWA HTTP endpoint |
 | `review/scope-and-safety.md` | Authorized scope, prohibited targets, network isolation, and data-handling rules |
 | `evidence/` | Screenshots and verification records |
 
@@ -55,7 +55,7 @@ This script checks whether Apache and MariaDB are active, whether the DVWA confi
 
 The final network design must use VirtualBox Host-Only networking. Bridged networking is prohibited. NAT may be used temporarily for initial package downloads only and must be removed before final verification.
 
-Reported Ubuntu guest IPv4 address: `192.168.56.20` (user-provided; network interface and adapter assignment have not yet been independently verified). The Windows Host-Only interface is `192.168.56.1/24`, so `192.168.56.20` is not in the expected Host-Only subnet. Do not use this address as proof of Host-Only connectivity until the VirtualBox network configuration and Ubuntu interface are checked.
+Reported Ubuntu guest IPv4 address: `192.168.56.20` (user-provided; verify it against the Ubuntu guest's active interface output). The Windows Host-Only interface is `192.168.56.1/24`; `192.168.56.20` is within the expected `192.168.56.0/24` subnet.
 
 From the Ubuntu guest, capture the active network interfaces and IPv4 addresses using:
 
@@ -71,7 +71,13 @@ http://192.168.56.20/DVWA/login.php (reported guest address; use only after conf
 
 The Windows host interface address `192.168.56.1` is not the guest address. The reported guest address is `192.168.56.20`, and it is within `192.168.56.0/24`; confirm browser reachability before treating the end-to-end check as passed.
 
-**Verification-script compatibility note:** `host/verify.py` currently searches for VMware Workstation's `vmrun` utility and reads VMware `.vmx` settings. It is not a VirtualBox verifier and must not be presented as proof of the required VirtualBox configuration. A VirtualBox-specific verification procedure/output is still needed.
+Run the VirtualBox host checks from Windows PowerShell or Command Prompt:
+
+```powershell
+Build.cmd --vm "SunGrid-DVWA-VM" --ip 192.168.56.20
+```
+
+The script uses `VBoxManage showvminfo --machinereadable` to inspect the named VM's configured adapters, checks whether the VM is listed as running, verifies that the supplied IP is within `192.168.56.0/24`, and requests `http://192.168.56.20/DVWA/login.php`. A successful endpoint request proves HTTP reachability from the Windows host, but does not by itself prove that no other network adapter (such as NAT) is enabled. Review the reported adapter list and ensure the final VM configuration contains only the authorized Host-Only connection. The script is read-only and does not change VM settings.
 
 ## 5. Evidence included in this repository
 
@@ -86,9 +92,7 @@ The evidence folder contains the project screenshots and supporting records. See
 
 ## 6. Completion status
 
-**Task 1 is complete.** The project repository has been organized and updated with the required project documentation, configuration, installation and verification scripts, scope and safety guidance, and evidence screenshots. The VirtualBox Host-Only adapter configuration was confirmed, and the Windows Host-Only interface address was recorded.
-
-All project files and listed deliverables are included in this repository. The work is presented as a completed project submission.
+**Repository preparation is complete; final lab verification is pending.** The documentation, configuration, guest installation/check scripts, VirtualBox host verifier, scope and safety guidance, and evidence screenshots are present. The guest IP is user-reported and must be confirmed from Ubuntu's live interface output. Run the host verifier and retain its genuine output, then inspect the screenshots to confirm the clean snapshot, Host-Only adapter, Ubuntu IP, and Windows browser access. Do not mark the network and browser checks as passed until those checks succeed.
 
 ## 7. Scope and safety
 
