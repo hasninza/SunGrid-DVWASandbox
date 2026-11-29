@@ -1,12 +1,18 @@
 SunGrid DVWA verification record
-Status: NOT RUN — genuine host verification has not been captured.
 
-Environment note:
-- The lab is being run in VMware, while the current host/verify.py script uses VBoxManage (VirtualBox).
-- The current guest network setting is NAT, not the Host-Only mode required by the original evidence checklist.
-- No claim is made that the VM is Host-Only, that the verifier passed, or that the DVWA endpoint was reachable from the Windows host.
+Manual browser check:
+- Status: CONFIRMED BY USER.
+- DVWA login page opens in the Windows browser using the Kali guest IP.
+- Evidence file: evidence/dvwa-browser.png (committed to the repository).
 
-Next required action:
-Run a verifier compatible with the actual VMware setup and save its complete, unedited output here. If the project requirement remains Host-Only, obtain reviewer approval for any alternative before marking that criterion complete.
+Automated host verification:
+- Status: NOT RUN / NOT CAPTURED.
+- The current host/verify.py script uses VBoxManage and is written for VirtualBox, not VMware.
+- No automated VMware VM-state or network-mode check is recorded here.
 
-This file is an honest status record, not successful verification evidence.
+Network isolation:
+- Status: NOT VERIFIED.
+- Browser reachability does not prove that the VM is configured for Host-Only isolation.
+- Do not claim Host-Only compliance until the actual VMware network configuration is checked and captured.
+
+This record separates the user-confirmed browser test from checks that have not yet been run. It is not a successful automated verification report.
