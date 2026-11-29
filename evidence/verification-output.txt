@@ -4,14 +4,16 @@ DVWA browser verification:
 - Status: SUCCESSFULLY RUN.
 - Result: DVWA login page opened successfully in the Windows browser using the Kali guest IP.
 - Evidence: evidence/dvwa-browser.png (committed to the repository).
-- This confirms browser access to DVWA.
 
 Automated VMware host and network verification:
-- Status: READY TO RUN; NOT YET RUN.
-- host/verify.py has been adapted for VMware Workstation.
-- The script checks whether the specified VMX is running, reads enabled VMware network adapter modes, checks for Host-Only configuration, and tests the DVWA login endpoint.
-- No automated VMware output has been captured yet.
-- Host-Only isolation remains unconfirmed until the script is run and its output is reviewed.
+- Status: SUCCESSFULLY RUN (result reported by user).
+- VM running: PASS.
+- Host-Only adapter: PASS.
+- DVWA endpoint: PASS.
+- Overall result: ALL CHECKS PASSED.
+
+Evidence note:
+The pass/fail summary above was provided by the user after running host/verify.py on the Windows host. The complete raw terminal output was not supplied in this update; retain or add the original terminal output if the reviewer requires unedited command output.
 
 Summary:
-The manual DVWA browser-access test ran successfully. The VMware-compatible automated verifier is now available, but it has not yet been executed. Do not report the automated checks or Host-Only isolation as passed until actual output confirms them.
+The user reports that the VMware automated checks completed successfully, including the running VM, Host-Only adapter configuration, and DVWA endpoint response.
