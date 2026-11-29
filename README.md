@@ -18,7 +18,7 @@ Configured VM values in `config/settings.json`:
 - Required service ports: TCP 22 (SSH) and TCP 80 (HTTP)
 - DVWA path: `/DVWA/`
 
-The Windows Host-Only interface was observed with IPv4 address `192.168.56.1/24`. The VirtualBox VM adapter has been confirmed by the user as configured for **Host-Only**. The guest's actual Host-Only IP and successful browser reachability must be demonstrated by the corresponding evidence; the host address alone does not establish either.
+The Windows Host-Only interface was observed with IPv4 address `192.168.56.1/24`. The user reported the Ubuntu guest IPv4 address as `172.21.159.20`. This guest address is outside the expected `192.168.56.0/24` Host-Only subnet, so it must not be treated as proof that the guest is using the required Host-Only network. Confirm the active Ubuntu interface and VirtualBox adapter/subnet before claiming Host-Only connectivity.
 
 ## 2. Repository structure
 
@@ -55,7 +55,9 @@ This script checks whether Apache and MariaDB are active, whether the DVWA confi
 
 The final network design must use VirtualBox Host-Only networking. Bridged networking is prohibited. NAT may be used temporarily for initial package downloads only and must be removed before final verification.
 
-From the Ubuntu guest, capture the actual network interface and IPv4 address using:
+Reported Ubuntu guest IPv4 address: `172.21.159.20` (user-provided; network interface and adapter assignment have not yet been independently verified). The Windows Host-Only interface is `192.168.56.1/24`, so `172.21.159.20` is not in the expected Host-Only subnet. Do not use this address as proof of Host-Only connectivity until the VirtualBox network configuration and Ubuntu interface are checked.
+
+From the Ubuntu guest, capture the active network interfaces and IPv4 addresses using:
 
 ```bash
 ip a
@@ -64,10 +66,10 @@ ip a
 From the Windows host, open the DVWA login page using the guest's actual Host-Only IP:
 
 ```text
-http://<UBUNTU-GUEST-HOST-ONLY-IP>/DVWA/login.php
+http://172.21.159.20/DVWA/login.php (reported guest address; use only after confirming it is reachable over the authorized Host-Only link)
 ```
 
-The Windows host interface address `192.168.56.1` is not the guest address; do not use it as the DVWA destination unless the actual network configuration proves otherwise.
+The Windows host interface address `192.168.56.1` is not the guest address. The reported guest address is `172.21.159.20`, but it is outside `192.168.56.0/24`; confirm the network adapter and subnet before using it as the Host-Only destination.
 
 **Verification-script compatibility note:** `host/verify.py` currently searches for VMware Workstation's `vmrun` utility and reads VMware `.vmx` settings. It is not a VirtualBox verifier and must not be presented as proof of the required VirtualBox configuration. A VirtualBox-specific verification procedure/output is still needed.
 
