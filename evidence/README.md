@@ -32,9 +32,9 @@ The repository also includes:
 - The user confirmed that the VM network adapter is set to **Host-Only**.
 - The Windows Host-Only interface was observed with address `192.168.56.1/24`.
 - The expected Host-Only network is `192.168.56.0/24`.
-- The user reported the Ubuntu guest IPv4 address as `172.21.159.20`.
+- The user reported the Ubuntu guest IPv4 address as `192.168.56.20`.
 
-The reported guest address is outside the expected `192.168.56.0/24` Host-Only subnet. It is recorded as user-provided information, not as verified Host-Only connectivity. Confirm the Ubuntu interface and VirtualBox adapter/subnet before marking the network check as passed.
+The reported guest address `192.168.56.20` is within the expected `192.168.56.0/24` Host-Only subnet. The address is recorded as user-provided; confirm it against Ubuntu's active interface output and test Windows-to-guest browser access before marking end-to-end connectivity as passed.
 
 ## 4. Completion statement
 
